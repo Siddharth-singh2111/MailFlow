@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  campaigns    Campaign[]
+  createdAt    DateTime  @default(now())
+}
+
+model Campaign {
+  id           String        @id @default(uuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id])
+  name         String
+  subject      String
+  senderEmail  String
+  emailHtml    String
+  status       String
+  emails       Email[]
+  followUp     FollowUpRule?
+  createdAt    DateTime      @default(now())
+}
+
+model Email {
+  id             String   @id @default(uuid())
+  campaignId     String
+  campaign       Campaign @relation(fields: [campaignId], references: [id])
+  recipientEmail String
+  sentAt         DateTime?
+  openedAt       DateTime?
+  clickedAt      DateTime?
+  followUpSent   Boolean  @default(false)
+}
+
+model FollowUpRule {
+  id           String   @id @default(uuid())
+  campaignId   String   @unique
+  campaign     Campaign @relation(fields: [campaignId], references: [id])
+  enabled      Boolean
+  delayHours   Int
+  followUpHtml String
+}
