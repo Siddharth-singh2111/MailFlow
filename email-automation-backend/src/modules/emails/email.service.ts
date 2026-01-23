@@ -5,7 +5,7 @@ import { followUpQueue } from "../followups/followup.queue";
 
 interface FollowUpConfig {
   enabled: boolean;
-  delayHours: number;
+  delayHours: number; // can be fractional (e.g. 1/60 for testing)
 }
 
 export async function sendCampaignEmail(
@@ -17,7 +17,9 @@ export async function sendCampaignEmail(
 ) {
   const emailId = uuidv4();
 
-  // 1. Create Email DB record first
+  console.log("[EMAIL] Creating email record:", emailId);
+
+  // 1. Create Email DB record
   await prisma.email.create({
     data: {
       id: emailId,
@@ -35,7 +37,9 @@ export async function sendCampaignEmail(
 
   const finalHtml = html + trackingPixel;
 
-  // 3. Send email
+  console.log("[EMAIL] Sending initial email to:", recipientEmail);
+
+  // 3. Send initial email
   await mailer.sendMail({
     from: '"MailFlow" <noreply@mailflow.com>',
     to: recipientEmail,
@@ -45,17 +49,29 @@ export async function sendCampaignEmail(
 
   // 4. Schedule follow-up if enabled
   if (followUp && followUp.enabled) {
-    await scheduleFollowUp(emailId, followUp.delayHours);
+    const delayMs = Math.floor(followUp.delayHours * 60 * 60 * 1000);
+
+    console.log(
+      `[FOLLOW-UP] Scheduling follow-up for emailId=${emailId} in ${delayMs} ms`
+    );
+
+    await scheduleFollowUp(emailId, delayMs);
   }
+
+  console.log("[EMAIL] Initial email flow completed:", emailId);
 }
 
 export async function scheduleFollowUp(
   emailId: string,
-  delayHours: number
+  delayMs: number
 ) {
   await followUpQueue.add(
     "send-follow-up",
     { emailId },
-    { delay: delayHours * 60 * 60 * 1000 }
+    { delay: delayMs }
+  );
+
+  console.log(
+    `[QUEUE] Follow-up job added for emailId=${emailId}, delay=${delayMs}ms`
   );
 }

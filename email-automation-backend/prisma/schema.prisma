@@ -30,15 +30,17 @@ model Campaign {
 }
 
 model Email {
-  id             String   @id @default(uuid())
+  id             String   @id
   campaignId     String
-  campaign       Campaign @relation(fields: [campaignId], references: [id])
   recipientEmail String
   sentAt         DateTime?
   openedAt       DateTime?
-  clickedAt      DateTime?
   followUpSent   Boolean  @default(false)
+  status         String   @default("PENDING")
+
+  campaign       Campaign @relation(fields: [campaignId], references: [id])
 }
+
 
 model FollowUpRule {
   id           String   @id @default(uuid())
