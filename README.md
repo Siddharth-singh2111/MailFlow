@@ -111,6 +111,8 @@ mailflow/
 │ ├── prisma/
 │ └── package.json
 │
+
+
 ├── mailflow-frontend/
 │ ├── app/
 │ │ ├── (auth)
