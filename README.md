@@ -1,15 +1,12 @@
 📬 MailFlow — Email Automation & Follow-up Platform
-
 MailFlow is a full-stack email automation platform that enables users to create email campaigns, send emails via CSV uploads, track email opens using tracking pixels, and automatically send follow-up emails to recipients who do not open the initial email.
 The system is intentionally designed to reflect real-world email marketing platforms (such as Mailchimp or HubSpot), including realistic constraints around email delivery and tracking.
 
 ✨ Key Features
+
 🔐 Authentication
-
 User registration and login
-
 JWT-based authentication
-
 Protected backend APIs and frontend routes
 
 📣 Campaign Creation
@@ -56,8 +53,7 @@ Background follow-up jobs powered by BullMQ + Redis
 If an email is not opened within the configured delay:
 
 A follow-up email is sent automatically
-
-The database records that a follow-up was sent
+he database records that a follow-up was sent
 
 Follow-ups are processed asynchronously via a worker
 
