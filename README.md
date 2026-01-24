@@ -1,110 +1,99 @@
-📬 MailFlow — Email Automation & Follow-up Platform
-MailFlow is a full-stack email automation platform that enables users to create email campaigns, send emails via CSV uploads, track email opens using tracking pixels, and automatically send follow-up emails to recipients who do not open the initial email.
-The system is intentionally designed to reflect real-world email marketing platforms (such as Mailchimp or HubSpot), including realistic constraints around email delivery and tracking.
+# 📬 MailFlow — Email Automation & Follow-up Platform
 
-✨ Key Features
+MailFlow is a **full-stack email automation platform** that enables users to create email campaigns, send emails via CSV uploads, track email opens using tracking pixels, and automatically send follow-up emails to recipients who do not open the initial email.
 
-🔐 Authentication
-User registration and login
-JWT-based authentication
-Protected backend APIs and frontend routes
+The system is intentionally designed to reflect **real-world email marketing platforms** (such as Mailchimp or HubSpot), including realistic constraints around email delivery and tracking.
 
-📣 Campaign Creation
+---
 
-Create campaigns with:
+## ✨ Key Features
 
-Campaign name
-Email subject
-Sender email
-HTML email content
+### 🔐 Authentication
+- User registration and login
+- JWT-based authentication
+- Protected backend APIs and frontend routes
 
-Optional follow-up automation:
+### 📣 Campaign Creation
+- Create campaigns with:
+  - Campaign name
+  - Email subject
+  - Sender email
+  - HTML email content
+- Optional follow-up automation:
+  - Delay (in hours)
+  - Separate follow-up email HTML
 
-Delay (in hours)
-Separate follow-up email HTML
+### 📄 CSV-Based Email Sending
+- Upload CSV files containing recipient email addresses
+- CSV must include a column named `email`
+- Emails are sent sequentially to avoid SMTP throttling
+- Each sent email is recorded in the database
 
-📄 CSV-Based Email Sending
+### 📬 Email Sending
+- Emails sent using **Nodemailer with Gmail SMTP**
+- Correct sender configuration to avoid spoofing
+- HTML emails supported
+- Tracking pixel injected automatically per recipient
 
-Upload CSV files containing recipient email addresses
-CSV must include a column named email
-Emails are sent sequentially to avoid SMTP throttling
-Each sent email is recorded in the database
+### 👀 Email Open Tracking
+- Each email includes a unique 1×1 tracking pixel
+- When images are loaded, the backend records an open event
+- Tracking works via a publicly accessible backend URL (e.g., ngrok or deployed backend)
 
-📬 Email Sending
+> ⚠️ **Note**  
+> Open tracking depends on email client behavior. Some clients block or cache images, which may prevent opens from being recorded. This is expected and mirrors real-world platforms.
 
-Emails sent using Nodemailer with Gmail SMTP
-Correct sender configuration to avoid spoofing
-HTML emails supported
-Tracking pixel injected automatically per recipient
+### 🔁 Automated Follow-ups
+- Background follow-up jobs powered by **BullMQ + Redis**
+- If an email is not opened within the configured delay:
+  - A follow-up email is sent automatically
+  - The database records that a follow-up was sent
+- Follow-ups are processed asynchronously via a worker
 
-👀 Email Open Tracking
+### 📊 Campaign Analytics
+- Live analytics per campaign:
+  - Total emails sent
+  - Opened count
+  - Open rate
+  - Follow-ups sent
+  - Pending (not opened)
+- Frontend polls analytics periodically
+- Manual refresh supported
 
-Each email includes a unique 1×1 tracking pixel
-When images are loaded, the backend records an open event
-Tracking works via a publicly accessible backend URL (e.g., ngrok or deployed backend)
+### 🖥️ Frontend Dashboard
+- Built with **Next.js (App Router)** and **TypeScript**
+- Clean SaaS-style UI:
+  - Login & register pages
+  - Protected dashboard layout
+  - Campaign creation flow
+  - Campaign analytics page
+- Responsive layout with sidebar and navbar
+- Clear UX messaging around open-tracking limitations
 
-⚠️ Important:
-Open tracking depends on email client behavior. Some clients block or cache images, which may prevent opens from being recorded. This is expected and mirrors real-world platforms.
+---
 
-🔁 Automated Follow-ups
+## 🛠️ Tech Stack
 
-Background follow-up jobs powered by BullMQ + Redis
+### Backend
+- Node.js + Express
+- TypeScript
+- PostgreSQL
+- Prisma ORM
+- JWT Authentication
+- Nodemailer (Gmail SMTP)
+- BullMQ + Redis (background jobs)
+- CSV parsing
+- ngrok (for local open-tracking development)
 
-If an email is not opened within the configured delay:
+### Frontend
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- Axios
+- React Hook Form
+- Lucide Icons
 
-A follow-up email is sent automatically
-he database records that a follow-up was sent
+---
 
-Follow-ups are processed asynchronously via a worker
+## 📂 Project Structure
 
-📊 Campaign Analytics
-
-Live analytics per campaign:
-
-Total emails sent
-
-Opened count
-
-Open rate
-
-Follow-ups sent
-
-Pending (not opened)
-
-Frontend polls analytics periodically
-
-Manual refresh supported
-
-🖥️ Frontend Dashboard
-
-Built with Next.js (App Router) and TypeScript
-
-Clean SaaS-style UI:
-Login & register pages
-Protected dashboard layout
-Campaign creation flow
-Campaign analytics page
-Responsive layout with sidebar and navbar
-Clear UX messaging around open-tracking limitations
-
-🛠️ Tech Stack
-Backend
-
-Node.js + Express
-TypeScript
-PostgreSQL
-Prisma ORM
-JWT Authentication
-Nodemailer (Gmail SMTP)
-BullMQ + Redis (background jobs)
-CSV parsing
-ngrok (for local open-tracking development)
-
-Frontend
-
-Next.js (App Router)
-TypeScript
-Tailwind CSS
-Axios
-React Hook Form
-Lucide Icons
