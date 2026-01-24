@@ -36,3 +36,14 @@ export async function createCampaign(data: CreateCampaignInput) {
 
   return campaign;
 }
+export async function getUserCampaigns(userId: string) {
+  return await prisma.campaign.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    include: {
+      _count: {
+        select: { emails: true }, // Optional: Get total emails count per campaign
+      },
+    },
+  });
+}

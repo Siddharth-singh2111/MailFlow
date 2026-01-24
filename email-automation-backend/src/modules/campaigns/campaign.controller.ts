@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../auth/auth.middleware";
 import { createCampaign } from "./campaign.service";
+import { getUserCampaigns } from "./campaign.service";
 import fs from "fs";
 import { parse } from "csv-parse";
 import prisma from "../../config/db";
@@ -94,5 +95,19 @@ export async function createCampaignHandler(
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: "Campaign creation failed" });
+  }
+}
+export async function getCampaignsHandler(req: AuthRequest, res: Response) {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const campaigns = await getUserCampaigns(user.userId);
+    return res.json(campaigns);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Failed to fetch campaigns" });
   }
 }

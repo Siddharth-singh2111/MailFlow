@@ -5,12 +5,10 @@ import { followUpQueue } from "../followups/followup.queue";
 
 interface FollowUpConfig {
   enabled: boolean;
-  delayHours: number; // can be fractional (e.g. 1/60 for testing)
+  delayHours: number;
 }
 
-
 export async function sendCampaignEmail(
-  
   campaignId: string,
   recipientEmail: string,
   subject: string,
@@ -32,16 +30,25 @@ export async function sendCampaignEmail(
   });
 
   // 2. Inject tracking pixel
+  // FIX 1: Remove style="display:none". 
+  // 1x1 size is sufficient to be invisible to the user but visible to the browser.
   const trackingPixel = `
-  <img src="${process.env.BACKEND_URL}/track/open/${emailId}"
-       width="1"
-       height="1"
-       style="display:none"
-  />
-`;
+    <img src="${process.env.BACKEND_URL}/track/open/${emailId}"
+         width="1"
+         height="1"
+         alt=""
+    />
+  `;
 
-const finalHtml = html + trackingPixel;
-
+  // FIX 2: Smart Injection
+  // If the HTML has a closing body tag, inject the pixel before it.
+  // Otherwise, append it (for simple text/html fragments).
+  let finalHtml;
+  if (html.includes("</body>")) {
+    finalHtml = html.replace("</body>", `${trackingPixel}</body>`);
+  } else {
+    finalHtml = html + trackingPixel;
+  }
 
   console.log("[EMAIL] Sending initial email to:", recipientEmail);
 
@@ -67,10 +74,7 @@ const finalHtml = html + trackingPixel;
   console.log("[EMAIL] Initial email flow completed:", emailId);
 }
 
-export async function scheduleFollowUp(
-  emailId: string,
-  delayMs: number
-) {
+export async function scheduleFollowUp(emailId: string, delayMs: number) {
   await followUpQueue.add(
     "send-follow-up",
     { emailId },

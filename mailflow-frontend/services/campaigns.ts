@@ -1,4 +1,6 @@
 import http from "@/services/http";
+export const getCampaigns = () =>
+  http.get("/campaigns").then((res) => res.data);
 
 export const createCampaign = (data: any) =>
   http.post("/campaigns", data).then(res => res.data);
