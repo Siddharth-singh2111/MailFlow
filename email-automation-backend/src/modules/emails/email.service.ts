@@ -8,7 +8,9 @@ interface FollowUpConfig {
   delayHours: number; // can be fractional (e.g. 1/60 for testing)
 }
 
+
 export async function sendCampaignEmail(
+  
   campaignId: string,
   recipientEmail: string,
   subject: string,
@@ -31,17 +33,21 @@ export async function sendCampaignEmail(
 
   // 2. Inject tracking pixel
   const trackingPixel = `
-    <img src="http://localhost:8080/track/open/${emailId}"
-         width="1" height="1" style="display:none" />
-  `;
+  <img src="${process.env.BACKEND_URL}/track/open/${emailId}"
+       width="1"
+       height="1"
+       style="display:none"
+  />
+`;
 
-  const finalHtml = html + trackingPixel;
+const finalHtml = html + trackingPixel;
+
 
   console.log("[EMAIL] Sending initial email to:", recipientEmail);
 
   // 3. Send initial email
   await mailer.sendMail({
-    from: '"MailFlow" <noreply@mailflow.com>',
+    from: `"MailFlow" <${process.env.SMTP_USER}>`,
     to: recipientEmail,
     subject,
     html: finalHtml,
