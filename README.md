@@ -96,4 +96,125 @@ The system is intentionally designed to reflect **real-world email marketing pla
 ---
 
 ## 📂 Project Structure
+mailflow/
+├── email-automation-backend/
+│ ├── src/
+│ │ ├── modules/
+│ │ │ ├── auth
+│ │ │ ├── campaigns
+│ │ │ ├── emails
+│ │ │ ├── followups
+│ │ │ └── tracking
+│ │ ├── config/
+│ │ ├── app.ts
+│ │ └── server.ts
+│ ├── prisma/
+│ └── package.json
+│
+├── mailflow-frontend/
+│ ├── app/
+│ │ ├── (auth)
+│ │ ├── dashboard
+│ │ ├── campaigns
+│ │ └── page.tsx
+│ ├── components/
+│ ├── services/
+│ └── package.json
 
+
+---
+
+## ⚙️ Environment Variables
+
+### Backend (`.env`)
+```env
+DATABASE_URL=postgresql://...
+JWT_SECRET=your_jwt_secret
+
+SMTP_USER=your_gmail@gmail.com
+SMTP_PASS=your_gmail_app_password
+
+BACKEND_URL=https://<public-backend-url>
+PORT=8080
+
+Frontend (.env.local)
+NEXT_PUBLIC_API_URL=http://localhost:8080
+
+▶️ Running the Project Locally
+Backend
+cd email-automation-backend
+npm install
+npx prisma migrate dev
+npm run dev
+
+Redis (required for follow-ups)
+redis-server
+
+Follow-up Worker
+npm run worker
+
+Frontend
+cd mailflow-frontend
+npm install
+npm run dev
+
+🌍 Open Tracking in Development
+
+Email open tracking requires a publicly accessible backend URL.
+
+For local development:
+
+Use ngrok (can be run via Docker)
+
+Set BACKEND_URL to the ngrok HTTPS URL
+
+Restart the backend
+
+Send a new campaign
+
+Old emails will not update analytics.
+
+⚠️ Known & Expected Limitations
+
+These are intentional and realistic, not bugs:
+
+Open tracking depends on image loading
+
+Some email clients (especially Gmail mobile) may block or cache images
+
+Open counts may be lower than actual opens
+
+Gmail SMTP is not suitable for high-volume production sending
+
+This behavior matches real email marketing platforms.
+
+🧪 Current Project Status
+
+✅ Backend complete
+
+✅ Frontend fully integrated
+
+✅ Email sending functional
+
+✅ Follow-up automation working
+
+✅ Campaign analytics implemented (within email client constraints)
+
+🚧 Planned Enhancements
+
+Per-recipient delivery & open status table
+
+Charts for open-rate trends
+
+Click tracking
+
+Campaign lifecycle states (Draft / Sent / Completed)
+
+Deployment (Render / Railway / Vercel)
+
+Production email provider (AWS SES / SendGrid / Mailgun)
+
+📌 Final Note
+
+MailFlow is built as a realistic, production-aligned system, not a toy project.
+All architectural decisions intentionally reflect actual constraints of email infrastructure.
