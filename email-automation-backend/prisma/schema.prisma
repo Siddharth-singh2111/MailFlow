@@ -16,36 +16,44 @@ model User {
 }
 
 model Campaign {
-  id           String        @id @default(uuid())
-  userId       String
-  user         User          @relation(fields: [userId], references: [id])
-  name         String
-  subject      String
-  senderEmail  String
-  emailHtml    String
-  status       String
-  emails       Email[]
-  followUp     FollowUpRule?
-  createdAt    DateTime      @default(now())
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id])
+  name           String
+  subject        String
+  senderEmail    String
+  emailHtml      String
+  status         String
+  attachmentPath String?   // ✅ Correct (Supports file uploads)
+  emails         Email[]
+  followUp       FollowUpRule?
+  createdAt      DateTime  @default(now())
 }
 
 model Email {
-  id             String   @id
+  // 👇 FIX 1: Added @default(uuid()) so ID is auto-generated
+  id             String    @id @default(uuid())
+  
   campaignId     String
   recipientEmail String
-  sentAt         DateTime?
+  
+  // 👇 FIX 2: Changed to @default(now()) so you capture exact send time
+  sentAt         DateTime  @default(now())
+  
   openedAt       DateTime?
-  followUpSent   Boolean  @default(false)
-  status         String   @default("PENDING")
+  followUpSent   Boolean   @default(false)
+  status         String    @default("PENDING")
 
-  campaign       Campaign @relation(fields: [campaignId], references: [id])
+  // 👇 FIX 3: ADDED THIS FIELD (Required for follow-up scheduling)
+  followUpSendAt DateTime?
+
+  campaign       Campaign  @relation(fields: [campaignId], references: [id])
 }
 
-
 model FollowUpRule {
-  id           String   @id @default(uuid())
-  campaignId   String   @unique
-  campaign     Campaign @relation(fields: [campaignId], references: [id])
+  id           String    @id @default(uuid())
+  campaignId   String    @unique
+  campaign     Campaign  @relation(fields: [campaignId], references: [id])
   enabled      Boolean
   delayHours   Int
   followUpHtml String

@@ -3,16 +3,24 @@ import cors from "cors";
 import authRoutes from "./modules/auth/auth.routes";
 import campaignRoutes from "./modules/campaigns/campaign.routes";
 import trackingRoutes from "./modules/tracking/tracking.routes";
-import { sendCampaignEmail } from "./modules/emails/email.service";
 
 const app = express();
 
-app.use(cors());
+// 1. Configure CORS (Allow Frontend to talk to Backend)
+app.use(cors({
+  origin: "http://localhost:3000",
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+  credentials: true
+}));
+
 app.use(express.json());
 
-app.use("/auth", authRoutes);
-app.use("/campaigns", campaignRoutes);
-app.use("/track", trackingRoutes);
+// 2. Register Routes with the correct "/api" prefix
+app.use("/api/auth", authRoutes);          // Matches /api/auth
+app.use("/api/campaigns", campaignRoutes); // Matches /api/campaigns (Fixes your 404)
+app.use("/track", trackingRoutes);         // Keep /track as is (for pixel/downloads)
+
+// 3. Health Check
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });

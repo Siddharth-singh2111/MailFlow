@@ -1,87 +1,94 @@
+import nodemailer from "nodemailer";
 import prisma from "../../config/db";
-import { mailer } from "../../config/mailer";
-import { v4 as uuidv4 } from "uuid";
-import { followUpQueue } from "../followups/followup.queue";
 
+// 👇 FIX 1: Define the type locally (No need to import from missing file)
 interface FollowUpConfig {
   enabled: boolean;
   delayHours: number;
+  followUpHtml: string;
 }
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
 
 export async function sendCampaignEmail(
   campaignId: string,
-  recipientEmail: string,
+  to: string,
   subject: string,
   html: string,
-  followUp?: FollowUpConfig
+  followUpConfig?: FollowUpConfig
 ) {
-  const emailId = uuidv4();
-
-  console.log("[EMAIL] Creating email record:", emailId);
-
-  // 1. Create Email DB record
-  await prisma.email.create({
+  // 1. Create the Email Record
+  const emailRecord = await prisma.email.create({
     data: {
-      id: emailId,
       campaignId,
-      recipientEmail,
-      sentAt: new Date(),
+      recipientEmail: to,
+      status: "SENT",
+      // 'id' and 'sentAt' are handled by @default values in Prisma
     },
   });
 
-  // 2. Inject tracking pixel
-  // FIX 1: Remove style="display:none". 
-  // 1x1 size is sufficient to be invisible to the user but visible to the browser.
-  const trackingPixel = `
-    <img src="${process.env.BACKEND_URL}/track/open/${emailId}"
-         width="1"
-         height="1"
-         alt=""
-    />
-  `;
+  // 2. Fetch Campaign details (specifically for the attachment path)
+  const campaign = await prisma.campaign.findUnique({
+    where: { id: campaignId },
+  });
 
-  // FIX 2: Smart Injection
-  // If the HTML has a closing body tag, inject the pixel before it.
-  // Otherwise, append it (for simple text/html fragments).
-  let finalHtml;
-  if (html.includes("</body>")) {
-    finalHtml = html.replace("</body>", `${trackingPixel}</body>`);
-  } else {
-    finalHtml = html + trackingPixel;
+  // 3. Generate Tracking Links
+  const backendUrl = process.env.BACKEND_URL || "http://localhost:8080";
+  const pixelUrl = `${backendUrl}/track/open/${emailRecord.id}`;
+  const downloadUrl = `${backendUrl}/track/download/${emailRecord.id}`;
+
+  // 4. Construct the "Magic Attachment" Button (If file exists)
+  let attachmentHtml = "";
+  if (campaign?.attachmentPath) {
+    attachmentHtml = `
+      <br/><br/>
+      <div style="margin-top: 20px; padding: 15px; border: 2px dashed #000; background-color: #f0fdf4; text-align: center; font-family: monospace;">
+        <p style="margin: 0 0 10px 0; color: #166534; font-weight: bold;">[SECURE_DOCUMENT_ATTACHED]</p>
+        <a href="${downloadUrl}" style="background-color: #000; color: #fff; padding: 12px 24px; text-decoration: none; font-weight: bold; display: inline-block; border-radius: 4px;">
+          DOWNLOAD_FILE.PDF
+        </a>
+        <p style="margin-top: 10px; font-size: 10px; color: #666;">
+          *Clicking this link confirms receipt of this document.
+        </p>
+      </div>
+    `;
   }
 
-  console.log("[EMAIL] Sending initial email to:", recipientEmail);
+  // 5. Inject Pixel & Attachment into Email Body
+  const trackingPixel = `<img src="${pixelUrl}" alt="" width="1" height="1" style="display:none;" />`;
+  
+  let finalHtml = html;
+  if (html.includes("</body>")) {
+    finalHtml = html.replace("</body>", `${attachmentHtml}${trackingPixel}</body>`);
+  } else {
+    finalHtml = html + attachmentHtml + trackingPixel;
+  }
 
-  // 3. Send initial email
-  await mailer.sendMail({
-    from: `"MailFlow" <${process.env.SMTP_USER}>`,
-    to: recipientEmail,
+  // 6. Send via Nodemailer
+  await transporter.sendMail({
+    from: process.env.EMAIL_USER,
+    to,
     subject,
     html: finalHtml,
   });
 
-  // 4. Schedule follow-up if enabled
-  if (followUp && followUp.enabled) {
-    const delayMs = Math.floor(followUp.delayHours * 60 * 60 * 1000);
+  // 7. Handle Follow-up Scheduling (If enabled)
+  if (followUpConfig?.enabled) {
+    const sendAt = new Date();
+    sendAt.setHours(sendAt.getHours() + followUpConfig.delayHours);
 
-    console.log(
-      `[FOLLOW-UP] Scheduling follow-up for emailId=${emailId} in ${delayMs} ms`
-    );
-
-    await scheduleFollowUp(emailId, delayMs);
+    await prisma.email.update({
+      where: { id: emailRecord.id },
+      data: {
+        followUpSendAt: sendAt, // This requires the Prisma schema update we did earlier
+        status: "SCHEDULED", 
+      },
+    });
   }
-
-  console.log("[EMAIL] Initial email flow completed:", emailId);
-}
-
-export async function scheduleFollowUp(emailId: string, delayMs: number) {
-  await followUpQueue.add(
-    "send-follow-up",
-    { emailId },
-    { delay: delayMs }
-  );
-
-  console.log(
-    `[QUEUE] Follow-up job added for emailId=${emailId}, delay=${delayMs}ms`
-  );
 }
