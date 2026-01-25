@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import prisma from "../../config/db";
+import { mailer } from "../../config/mailer";
 
 // 👇 FIX 1: Define the type locally (No need to import from missing file)
 interface FollowUpConfig {
@@ -8,13 +9,7 @@ interface FollowUpConfig {
   followUpHtml: string;
 }
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+
 
 export async function sendCampaignEmail(
   campaignId: string,
@@ -71,12 +66,12 @@ export async function sendCampaignEmail(
   }
 
   // 6. Send via Nodemailer
-  await transporter.sendMail({
-    from: process.env.EMAIL_USER,
-    to,
-    subject,
-    html: finalHtml,
-  });
+  await mailer.sendMail({   // 👈 Change 'transporter' to 'mailer'
+  from: process.env.EMAIL_USER,
+  to,
+  subject,
+  html: finalHtml,
+});
 
   // 7. Handle Follow-up Scheduling (If enabled)
   if (followUpConfig?.enabled) {
