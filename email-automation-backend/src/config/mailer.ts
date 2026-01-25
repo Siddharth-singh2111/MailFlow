@@ -1,25 +1,22 @@
-import nodemailer from "nodemailer";
+import { Resend } from 'resend';
 
-export const mailer = nodemailer.createTransport({
-  host: "smtp.googlemail.com", // 👈 Alternate hostname (sometimes bypasses blocks)
-  port: 587,
-  secure: false,
-  auth: {
-    user: process.env.EMAIL_USER || "",
-    pass: process.env.EMAIL_PASS || "",
-  },
-  tls: {
-    ciphers: "SSLv3",
-    rejectUnauthorized: false,
-  },
-  family: 4, // Forces IPv4
-  
-  // 👇 CRITICAL: Increase limits for slow free-tier connections
-  connectionTimeout: 60000, // Wait 60 seconds (default is too short)
-  greetingTimeout: 30000,   // Wait 30s for the server to say "Hello"
-  socketTimeout: 60000,     // Keep the socket open longer
-  
-  // 👇 DEBUG MODE: This will print the exact SMTP conversation to your logs
-  logger: true,
-  debug: true
-} as any);
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+// We create a "Fake" Nodemailer wrapper so we don't have to rewrite your whole app
+export const mailer = {
+  sendMail: async (mailOptions: any) => {
+    try {
+      const data = await resend.emails.send({
+        from: 'onboarding@resend.dev', // Default testing email (Works immediately)
+        to: mailOptions.to,
+        subject: mailOptions.subject,
+        html: mailOptions.html,
+      });
+      console.log("Email sent via Resend:", data);
+      return data;
+    } catch (error) {
+      console.error("Resend Error:", error);
+      throw error;
+    }
+  }
+};
