@@ -1,7 +1,8 @@
 import axios from "axios";
 
 // 👇 FIX: Ensure this points to port 8080 AND includes '/api'
-const API_URL = "http://localhost:8080/api/auth"; 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
+const API_URL = `${API_BASE}/auth`;
 
 export const registerUser = async (email: string, password: string) => {
   try {
