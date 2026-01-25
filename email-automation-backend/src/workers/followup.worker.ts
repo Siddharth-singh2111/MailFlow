@@ -3,9 +3,11 @@ import prisma from "../config/db";
 import { mailer } from "../config/mailer";
 import { redisConnection } from "../config/redis";
 
-new Worker(
+const worker = new Worker(
   "follow-ups",
   async (job) => {
+    console.log(`Processing Follow-up Job: ${job.id}`);
+    
     const { emailId } = job.data;
 
     const email = await prisma.email.findUnique({
@@ -20,7 +22,10 @@ new Worker(
     if (!email) return;
 
     // Skip if already opened or follow-up already sent
-    if (email.openedAt || email.followUpSent) return;
+    if (email.openedAt || email.followUpSent) {
+        console.log(`Skipping job ${job.id}: Email opened or already followed up.`);
+        return;
+    }
 
     const followUpRule = email.campaign.followUp;
     if (!followUpRule || !followUpRule.enabled) return;
@@ -37,9 +42,11 @@ new Worker(
       where: { id: emailId },
       data: { followUpSent: true },
     });
+    
+    console.log(`Follow-up sent for ${email.recipientEmail}`);
   },
   {
-    connection: redisConnection,
+    connection: redisConnection, // <--- Using the shared connection
   }
 );
 
