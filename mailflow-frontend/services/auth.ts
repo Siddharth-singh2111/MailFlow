@@ -1,7 +1,28 @@
-import http from "@/services/http";
+import axios from "axios";
 
-export const login = (email: string, password: string) =>
-  http.post("/auth/login", { email, password }).then(res => res.data);
+// 👇 FIX: Ensure this points to port 8080 AND includes '/api'
+const API_URL = "http://localhost:8080/api/auth"; 
 
-export const register = (email: string, password: string) =>
-  http.post("/auth/register", { email, password }).then(res => res.data);
+export const registerUser = async (email: string, password: string) => {
+  try {
+    const res = await axios.post(`${API_URL}/register`, { email, password });
+    return res.data;
+  } catch (error: any) {
+    // This helps us debug the REAL error instead of guessing
+    console.error("Registration Error:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+export const loginUser = async (email: string, password: string) => {
+  try {
+    const res = await axios.post(`${API_URL}/login`, { email, password });
+    if (res.data.token) {
+      localStorage.setItem("token", res.data.token);
+    }
+    return res.data;
+  } catch (error: any) {
+    console.error("Login Error:", error.response?.data || error.message);
+    throw error;
+  }
+};

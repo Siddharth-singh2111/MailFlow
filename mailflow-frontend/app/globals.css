@@ -1,2 +1,12 @@
 @import "tailwindcss";
 
+@theme {
+ 
+  --font-pixel-header: var(--font-pixel-header);
+  --font-pixel-body: var(--font-pixel-body);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}

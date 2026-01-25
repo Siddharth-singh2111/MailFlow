@@ -20,11 +20,18 @@ export default function DashboardLayout({
   }, [router]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col font-pixel-body text-slate-900 bg-white bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]">
+      
+      {/* 1. Top System Header */}
       <Navbar />
-      <div className="flex flex-1">
+      
+      <div className="flex flex-1 relative">
+        {/* 2. Side Module Directory */}
         <Sidebar />
-        <main className="flex-1 p-8 bg-gray-50">
+        
+        {/* 3. Main Viewport */}
+        {/* Removed bg-gray-50 so the graph paper background shows through */}
+        <main className="flex-1 p-6 md:p-10 w-full max-w-[1600px] mx-auto">
           {children}
         </main>
       </div>
