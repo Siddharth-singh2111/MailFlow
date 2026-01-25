@@ -9,7 +9,7 @@ const app = express();
 // 1. Configure CORS (Allow Frontend to talk to Backend)
 app.use(cors({
   // 👇 Allow both your local environment and your live Vercel app
-  origin: ["http://localhost:3000", "https://mail-flow-nu.vercel.app"],
+  origin: ["http://localhost:3000", "https://mailflow-three.vercel.app"],
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
   credentials: true
 }));
