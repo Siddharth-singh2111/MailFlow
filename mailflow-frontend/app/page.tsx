@@ -47,7 +47,7 @@ export default function HomePage() {
           {/* Badge */}
           <div className="inline-block bg-yellow-300 border-4 border-black px-4 py-2 transform -rotate-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
             <p className="font-pixel-header text-xs text-black uppercase">
-              ★ v1.0 Released // Ready to deploy
+              ★ v1.0 Released 
             </p>
           </div>
 
@@ -130,7 +130,7 @@ export default function HomePage() {
             <span className="font-pixel-header text-sm">MAILFLOW INC.</span>
           </div>
           <p className="font-pixel-body text-xl text-slate-500">
-            © 2026 // ALL YOUR EMAILS ARE BELONG TO US.
+            © 2026 ||  ALL YOUR EMAILS  BELONG TO US.
           </p>
         </div>
       </footer>
